@@ -15,11 +15,17 @@ foreach ($file in @(
 }
 
 # Keep the build machine's Qt installation out of the loader search path.
-$originalPath = $env:PATH
-$app = $null
+$start = [System.Diagnostics.ProcessStartInfo]::new("$bin\MD_AI-style.exe")
+$start.WorkingDirectory = $rootPath
+$start.UseShellExecute = $false
+$start.WindowStyle = 'Hidden'
+$start.EnvironmentVariables['PATH'] = "$env:SystemRoot\System32;$env:SystemRoot"
+foreach ($key in @('QT_PLUGIN_PATH', 'QT_QPA_PLATFORM_PLUGIN_PATH', 'QML2_IMPORT_PATH',
+                   'QTWEBENGINEPROCESS_PATH', 'QTWEBENGINE_RESOURCES_PATH', 'QTWEBENGINE_LOCALES_PATH')) {
+    $start.EnvironmentVariables.Remove($key)
+}
+$app = [System.Diagnostics.Process]::Start($start)
 try {
-    $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-    $app = Start-Process -FilePath "$bin\MD_AI-style.exe" -WorkingDirectory $rootPath -WindowStyle Hidden -PassThru
     if ($app.WaitForExit(6000)) { throw "Early exit: $($app.ExitCode)" }
     $app.Refresh()
     $modules = $app.Modules | Where-Object ModuleName -Match '^(msvcp140|vcruntime140|Qt6|qwindows).*\.dll$'
@@ -37,7 +43,6 @@ try {
     }
     $modules | Select-Object -ExpandProperty FileName
 } finally {
-    $env:PATH = $originalPath
     if ($app -and !$app.HasExited) {
         if (!$app.CloseMainWindow() -or !$app.WaitForExit(3000)) { $app.Kill() }
     }
