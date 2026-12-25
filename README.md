@@ -31,6 +31,14 @@ archive for your operating system:
 
 No separate Qt installation is required.
 
+### Windows 10 and 11 (x64)
+
+Extract the **entire ZIP** to a writable folder and run `MD_AI-style\bin\MD_AI-style.exe`.
+Keep the DLLs and the adjacent plugins, resources and translations directories together.
+The portable package includes the Visual C++ runtime. No administrator access or separate
+runtime installation is needed. To create a desktop shortcut, point it at the extracted
+executable. Moving just the executable will cause missing DLL errors.
+
 ## Use
 
 1. Start `MD_AI-style`.
