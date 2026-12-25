@@ -28,7 +28,7 @@ jobs:
             os: ubuntu-22.04
             artifact: MD_AI-style-Linux-x64
           - name: macOS arm64
-            os: macos-14
+            os: macos-15
             artifact: MD_AI-style-macOS-arm64
     runs-on: ${{ matrix.os }}
 
